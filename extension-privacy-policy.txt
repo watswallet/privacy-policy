@@ -1,12 +1,12 @@
 PRIVACY POLICY
 
-Last updated: December 8, 2026
+Last updated: December 12, 2026
 
 This Privacy Policy describes how Alltoscan LLC ("we", "our", or "us") collects, uses, and protects information in connection with the WATS Wallet Chrome browser extension (the "Extension") and with the usage statistics of the WATS Wallet mobile app (Section 11).
 
 1. Scope
 
-This Privacy Policy applies to the WATS Wallet Chrome Extension and its related services. Section 11 also applies to the usage statistics of the WATS Wallet mobile application for iOS and Android. Apart from Section 11, this Privacy Policy does not cover the WATS Wallet mobile application. It does not cover NFC cards.
+This Privacy Policy applies to the WATS Wallet Chrome Extension and its related services. Section 11 also applies to the usage statistics of the WATS Wallet mobile application for iOS and Android, and Section 2.8 describes how the mobile application reads your encrypted account names. Apart from these, this Privacy Policy does not cover the WATS Wallet mobile application. It does not cover NFC cards.
 
 2. Information We Collect
 
@@ -25,6 +25,8 @@ If you agree to usage statistics, the Extension generates a random install ident
 Private keys, seed phrases, and cryptographic secrets are generated and stored locally on the user’s device.
 
 These data are never transmitted to our servers.
+
+The names you give to the accounts of a recovery-phrase wallet are sent to our servers only in end-to-end encrypted form, as described in Section 2.8.
 
 All cryptographic operations (key generation, signing, encryption) are performed client-side.
 
@@ -55,6 +57,8 @@ Some transactions are sent through our transaction server. The records we keep o
 The usage statistics described in Section 2.4 are separate from these interactions. They do not contain wallet addresses or transaction contents. They contain counts of transactions per blockchain network from a fixed list (see Section 2.4); like any internet request, they do reach our server together with your IP address, as explained in Section 2.4.
 
 The country check for tokenized stocks described in Section 2.7 is also separate from these interactions. Its request contains no wallet addresses, transaction contents or blockchain network identifiers; like any internet request, it reaches our server together with your IP address, as explained in Section 2.7.
+
+The encrypted account names described in Section 2.8 are also separate from these interactions. Their requests contain no wallet addresses, transaction contents or blockchain network identifiers; like any internet request, they reach our server together with your IP address, as explained in Section 2.8.
 
 2.4 Usage Analytics
 
@@ -164,6 +168,34 @@ Private mode. While private mode is on (your Private Account is active), the Ext
 
 Why. We use the country solely to decide whether purchases of tokenized stocks are available to you. We do not use it for marketing, advertising, profiling, or resale.
 
+2.8 Encrypted Account Names
+
+So that the WATS Wallet mobile app can show the names you gave to your accounts, the Extension keeps an end-to-end encrypted copy of these names on our servers. Only someone who has your recovery phrase can read it; we cannot.
+
+What is sent. For each wallet that has a 12-word recovery phrase, the Extension sends:
+
+An identifier derived from your recovery phrase. It is the address of a key that is used only to sign these requests. It is not one of your wallet addresses, it is never used on a blockchain, and it cannot be linked to your wallet addresses without your recovery phrase.
+
+An encrypted record. It is encrypted on your device, with a key derived from your recovery phrase (AES-256-GCM), before it is sent. For each account of the wallet, it contains the number of the account in the wallet, the name you gave it (at most 64 characters, or none) and the time you last renamed it.
+
+The time of the request and a signature made with the key described above. A write also contains the version number of the record it replaces.
+
+Only accounts derived from the recovery phrase are included. Accounts imported with a private key and your Private Account are never included, and wallets imported with a private key, a 24-word recovery phrase or a TON recovery phrase are never sent. Wallet addresses, balances and transactions are never included.
+
+When it is sent. The Extension writes the record when you unlock the wallet, if the record of a wallet has not been written yet, if an earlier attempt failed, or if it was last written more than 182 days ago. It also writes it right after you import a recovery phrase, add an account or rename an account. Before writing, it reads the existing record, so that names given in another browser with the same recovery phrase are kept.
+
+Who reads it. The WATS Wallet mobile app reads the record when you import the same recovery phrase into the app, so that the accounts get the same names there. It sends the same kind of signed request.
+
+What we store. For each record we store only the identifier, the encrypted record, its version number and the dates on which it was created and last changed. We do not store wallet addresses, your IP address, your browser user-agent or device data in this record, and we do not link it to your profile, your transaction records or the usage statistics.
+
+IP address. Like any internet request, these requests reach our server together with your IP address and standard network metadata. Our application does not save your IP address and does not write the identifier or the record to its logs. Your IP address (for IPv6, its network prefix) is held only in the server’s memory, for about one minute, to limit abusive request rates. Our web server does not keep access logs; if a request fails, its error log can record the IP address and the requested address, as described in Section 5. The requested address does not contain the identifier.
+
+Retention and deletion. A record is deleted automatically 12 months after it was last written. While you use the Extension, it rewrites the record at least every 182 days. When you reset the Extension while the wallet is unlocked, the Extension first asks our server to delete the records of its wallets. If our server cannot be reached, if private mode is on, or if you reset with "Forgot password" (which runs while the wallet is locked), the reset continues without this request and the records are deleted 12 months after they were last written.
+
+Private mode. While private mode is on (your Private Account is active), the Extension sends no account-name request. A wallet that should be written is written at the next unlock outside private mode.
+
+Why. We use this record solely to show the names of your accounts in the WATS Wallet mobile app. We do not use it for marketing, advertising, profiling, or resale.
+
 3. How We Use Information
 
 Information transmitted to backend services and RPC providers is used solely to:
@@ -189,6 +221,8 @@ Decide whether purchases of tokenized stocks are available in your country (Sect
 Show transaction history, prices and images
 
 Maintain your profile (Section 2.5)
+
+Show the names of your accounts in the WATS Wallet mobile app (Section 2.8)
 
 Measure active installations, Extension version adoption and feature, screen and network usage and failure rates through the usage statistics described in Section 2.4
 
@@ -223,6 +257,8 @@ Backend systems do not store private keys, seed phrases, or passwords.
 Profile records (Section 2.5) are stored on our backend until you ask us to delete them.
 
 Transaction and purchase records (Section 2.6) are stored on our backend. They are kept without a fixed time limit. Abuse prevention counters are kept for the periods described in Section 2.6.
+
+Encrypted account-name records (Section 2.8) are stored on our backend, which cannot read them. They are deleted automatically 12 months after they were last written.
 
 Usage statistics records (Section 2.4) are stored on our backend. Usage statistics records, including action, screen and network counts, are deleted automatically once an installation has not sent a message for 13 months.
 
@@ -278,11 +314,13 @@ We are not responsible for the privacy or security practices of third-party bloc
 
 7. User Rights
 
-We do not ask for your name, email address or phone number. Apart from temporary technical logs, the records we keep on our servers that relate to you are the profile described in Section 2.5, the transaction and purchase records described in Section 2.6 and the usage statistics described in Section 2.4.
+We do not ask for your name, email address or phone number. Apart from temporary technical logs, the records we keep on our servers that relate to you are the profile described in Section 2.5, the transaction and purchase records described in Section 2.6, the usage statistics described in Section 2.4 and the encrypted account names described in Section 2.8.
 
 You can ask us to delete your profile by contacting us (see Section 10). We may ask you to sign a message with the wallet to confirm that it is yours. Uninstalling the Extension does not delete your profile.
 
 Transaction and purchase records (Section 2.6) are kept without a fixed time limit, as described in Section 5. Information recorded on the public blockchain cannot be deleted by anyone.
+
+Encrypted account-name records (Section 2.8) are deleted when you reset the Extension while the wallet is unlocked, and otherwise automatically 12 months after they were last written. Because we cannot read them or link them to you, we cannot find your record from a request by email.
 
 Users may remove all locally stored wallet data by uninstalling the Extension or clearing browser storage.
 
